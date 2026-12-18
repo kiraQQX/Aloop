@@ -1,3 +1,4 @@
+import { mkdirSync } from 'node:fs';
 import { cp, mkdir, readFile, stat } from 'node:fs/promises';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,6 +6,17 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
 const projectRoot = dirname(fileURLToPath(import.meta.url));
+
+// esbuild writes large transform results to a temp file and deletes it inside
+// its child process. On Windows machines where the user's %TEMP% rejects that
+// delete ("Access is denied"), renderChunk aborts before index.html is emitted.
+// Keep esbuild's scratch files inside the project so the build stays reliable.
+if (process.platform === 'win32') {
+  const esbuildTempDir = resolve(projectRoot, 'node_modules/.cache/aloop-esbuild-tmp');
+  mkdirSync(esbuildTempDir, { recursive: true });
+  process.env.TEMP = esbuildTempDir;
+  process.env.TMP = esbuildTempDir;
+}
 
 // Documents served verbatim in development. They are classic H5 pages: Vite's
 // HTML transform would try to resolve their import map and module graph.
