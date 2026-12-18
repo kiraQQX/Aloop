@@ -53,6 +53,17 @@ html[data-lang="zh"] .experiment-root .claim { letter-spacing: 0; line-height: 1
 .experiment-root .export-actions .btn { margin-top: 0; }
 .experiment-root #exportMessage, .experiment-root #msg { min-height: 1.4em; margin-top: 12px; font-size: 13px; }
 .experiment-root .resume-actions .lk { font-size: 14px; }
+.experiment-root .btn:disabled { opacity: .45; cursor: not-allowed; }
+.experiment-root .advice { margin: 0 0 26px; padding: 18px 20px; border: 1px solid var(--border-strong); border-radius: 14px; background: rgba(49,94,145,.12); line-height: 1.65; }
+.experiment-root .advice p:last-child { margin-bottom: 0; }
+.experiment-root .advice-from { margin-bottom: 10px; font-weight: 600; }
+.experiment-root .advice-verdict { margin-bottom: 6px; font-size: 19px; }
+.experiment-root fieldset { min-width: 0; margin: 28px 0 0; padding: 0; border: 0; }
+.experiment-root legend { padding: 0; line-height: 1.55; }
+.experiment-root .likert-opts { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); max-width: 460px; }
+.experiment-root .likert-opts label { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; }
+.experiment-root .likert-opts input { margin: 0; }
+.experiment-root .likert .row { max-width: 460px; margin-top: 4px; }
 .auth-debug-hint { margin: 14px 0 0; color: var(--c-secondary); font-size: 12px; line-height: 1.6; }
 .runtime-loading { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 42svh; color: var(--text-2); font-size: 13px; }
 .loading-orbit { width: 22px; height: 22px; border: 1px solid rgba(49,94,145,.3); border-top-color: var(--c-primary); border-radius: 50%; animation: loading-spin .9s linear infinite; }
