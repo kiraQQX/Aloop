@@ -277,6 +277,18 @@ describe('idea ↔ row mapping', () => {
   it('coerces an unknown input mode to mixed', () => {
     expect(ideaToRow({ id: 'x', inputMode: 'telepathy' }, 'u').input_mode).toBe('mixed');
   });
+
+  it('never maps a temporary spark-assets signed URL into persisted result_meta', () => {
+    const signed = 'https://project.supabase.co/storage/v1/object/sign/spark-assets/u1/i1.svg?token=temporary';
+    const row = ideaToRow({ id: 'i1', imageUrl: signed }, 'u1');
+    expect(row.result_meta.imageUrl).toBeNull();
+    const back = rowToIdea({ ...row, result_meta: { ...row.result_meta, imageUrl: signed } });
+    expect(back.imageUrl).toBeNull();
+    // A normal provider image URL is still preserved.
+    const provider = 'https://cdn.example.com/generated.png';
+    expect(ideaToRow({ id: 'i1', imageUrl: provider }, 'u1').result_meta.imageUrl).toBe(provider);
+    expect(rowToIdea({ ...row, result_meta: { imageUrl: provider } }).imageUrl).toBe(provider);
+  });
 });
 
 describe('neural field', () => {

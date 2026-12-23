@@ -5,7 +5,7 @@
 // `useSparkStore()` returns the app-wide singleton.
 
 import { reactive } from 'vue';
-import { ideaToRow, rowToIdea } from '../../lib/spark/ideaMapper';
+import { ideaToRow, isTemporarySignedUrl, persistedImageUrl, rowToIdea } from '../../lib/spark/ideaMapper';
 import { detectInputMode, hasCaptureContent, normalizeFragments, normalizeText } from '../../lib/spark/captureService';
 import { buildGenerationInput, createGenerationAdapter } from '../../lib/spark/generationAdapter';
 
@@ -127,7 +127,11 @@ export function createSparkStore({ storage, repo, adapterFactory, now = () => ne
     },
     result: null,
     error: null,
-    ideas: Array.isArray(savedIdeas.ideas) ? savedIdeas.ideas.filter((idea) => idea && typeof idea.id === 'string') : [],
+    ideas: Array.isArray(savedIdeas.ideas)
+      ? savedIdeas.ideas
+        .filter((idea) => idea && typeof idea.id === 'string')
+        .map((idea) => ({ ...idea, imageUrl: persistedImageUrl(idea.imageUrl) }))
+      : [],
     profile: savedProfile && typeof savedProfile === 'object' ? savedProfile : null,
     user: null,
     cloud: { configured: false, loading: false, error: null },
@@ -156,7 +160,7 @@ export function createSparkStore({ storage, repo, adapterFactory, now = () => ne
     // Synced ideas live in the account; the browser only keeps local-only work.
     const keep = state.ideas
       .filter((idea) => idea.syncState !== 'synced')
-      .map(({ syncing, assetUrl, ...rest }) => rest);
+      .map(({ syncing, assetUrl, ...rest }) => ({ ...rest, imageUrl: persistedImageUrl(rest.imageUrl) }));
     writeStorage(STORAGE_KEYS.ideas, { version: 1, ideas: keep });
   };
   const persistDraft = () => writeStorage(STORAGE_KEYS.draft, { text: state.draft.text, fragments: state.draft.fragments, style: state.draft.style });
@@ -309,6 +313,7 @@ export function createSparkStore({ storage, repo, adapterFactory, now = () => ne
         createdAt: stamp,
         updatedAt: stamp,
       };
+      idea.imageUrl = persistedImageUrl(idea.imageUrl);
       state.ideas.unshift(idea);
       persistIdeas();
       return idea;
@@ -320,6 +325,7 @@ export function createSparkStore({ storage, repo, adapterFactory, now = () => ne
       const idea = api.getIdea(id);
       if (!idea) return null;
       const promptChanged = typeof patch.generationPrompt === 'string' && patch.generationPrompt !== idea.generationPrompt;
+      if ('imageUrl' in patch) patch = { ...patch, imageUrl: persistedImageUrl(patch.imageUrl) };
       Object.assign(idea, patch);
       idea.updatedAt = now();
       if (promptChanged || note !== 'edit') {
@@ -368,6 +374,7 @@ export function createSparkStore({ storage, repo, adapterFactory, now = () => ne
     saveResult() {
       const result = state.result;
       if (!result) return null;
+      const existing = result.savedIdeaId ? api.getIdea(result.savedIdeaId) : null;
       const payload = {
         title: result.title,
         rawInput: normalizeText(state.draft.text),
@@ -382,10 +389,13 @@ export function createSparkStore({ storage, repo, adapterFactory, now = () => ne
         style: result.style,
         fragments: { ...state.draft.fragments },
         visualSvg: result.imageSvg || null,
-        imageUrl: result.imageUrl || null,
+        // A reopened cloud idea displays its preview through a short-lived signed
+        // URL; only a durable provider URL may be written back to storage.
+        imageUrl: persistedImageUrl(result.imageUrl) || persistedImageUrl(existing?.imageUrl),
       };
-      const existing = result.savedIdeaId ? api.getIdea(result.savedIdeaId) : null;
       const idea = existing ? api.updateIdea(existing.id, payload, 'resave') : api.createIdea(payload);
+      result.imageUrl = idea.imageUrl || null;
+      result.assetUrl = result.assetUrl || idea.assetUrl || null;
       result.savedIdeaId = idea.id;
       return idea;
     },
@@ -398,11 +408,14 @@ export function createSparkStore({ storage, repo, adapterFactory, now = () => ne
       state.draft.imageName = '';
       state.draft.voiceUsed = false;
       state.draft.guided = true;
+      const persistedUrl = persistedImageUrl(idea.imageUrl);
+      const temporaryUrl = idea.assetUrl || (isTemporarySignedUrl(idea.imageUrl) ? idea.imageUrl : null);
       state.result = {
         provenance: idea.provenance,
         adapter: idea.provenance === 'ai' ? 'remote' : 'demo',
         imageSvg: idea.visualSvg,
-        imageUrl: idea.imageUrl || idea.assetUrl || null,
+        imageUrl: persistedUrl,
+        assetUrl: temporaryUrl || null,
         description: idea.visualDescription,
         composition: idea.composition,
         palette: idea.palette || [],
@@ -516,7 +529,7 @@ export function createSparkStore({ storage, repo, adapterFactory, now = () => ne
         exportedAt: now(),
         note: 'Spark exports contain only text and visuals you saved. No EEG data or audio is collected by Spark.',
         imageryProfile: state.profile,
-        ideas: state.ideas.map(({ syncing, assetUrl, ...rest }) => rest),
+        ideas: state.ideas.map(({ syncing, assetUrl, ...rest }) => ({ ...rest, imageUrl: persistedImageUrl(rest.imageUrl) })),
       };
     },
     async deleteAllData() {

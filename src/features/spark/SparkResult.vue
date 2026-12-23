@@ -21,7 +21,7 @@ const imageSrc = computed(() => {
   const r = result.value;
   if (!r) return '';
   if (r.imageSvg) return svgToDataUrl(r.imageSvg);
-  return r.imageUrl || '';
+  return r.imageUrl || r.assetUrl || '';
 });
 const tagsText = ref('');
 watch(result, (value) => { tagsText.value = (value?.tags || []).join(', '); }, { immediate: true });

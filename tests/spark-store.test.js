@@ -273,6 +273,47 @@ describe('cloud sync keeps local and cloud states distinct and honest', () => {
     expect(store.state.ideas.map((i) => i.title)).toEqual(['Local only']);
   });
 
+  it('never persists a temporary signed asset URL when reopening and re-saving a cloud idea', async () => {
+    const signed = 'https://project.supabase.co/storage/v1/object/sign/spark-assets/user-1/cloud-1.svg?token=temporary';
+    const repo = fakeRepo({ assetUrl: vi.fn(async () => ({ ok: true, url: signed })) });
+    repo.rows.set('cloud-1', {
+      id: 'cloud-1', user_id: 'user-1', title: 'From cloud', raw_input: '', input_mode: 'voice',
+      sensory_profile: {}, visual_description: '', generation_prompt: '', tags: [], asset_path: 'user-1/cloud-1.svg',
+      result_meta: { provenance: 'demo', imageUrl: signed },
+      created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-02T00:00:00Z',
+    });
+    const { store, storage } = make({ repo });
+    store.setCloud({ configured: true });
+    store.setUser(user);
+    await store.loadCloud();
+    const idea = store.getIdea('cloud-1');
+    expect(idea.imageUrl).toBeNull();
+
+    await store.ensureAssetUrl('cloud-1');
+    expect(idea.assetUrl).toBe(signed);
+    expect(store.reopenIdea('cloud-1')).toBe(true);
+    expect(store.state.result.imageUrl).toBeNull();
+    expect(store.state.result.assetUrl).toBe(signed);
+
+    store.saveResult();
+    expect(idea.syncState).toBe('dirty');
+    expect(idea.imageUrl).toBeNull();
+    expect(storage.getItem(STORAGE_KEYS.ideas)).not.toContain('token=temporary');
+    expect(storage.getItem(STORAGE_KEYS.ideas)).not.toContain('signed%2Fspark-assets');
+
+    await store.syncIdea('cloud-1');
+    expect(JSON.stringify(repo.rows.get('cloud-1'))).not.toContain('token=temporary');
+    expect(repo.rows.get('cloud-1').result_meta.imageUrl).toBeNull();
+  });
+
+  it('drops a previously persisted signed URL when loading local ideas', () => {
+    const signed = 'https://project.supabase.co/storage/v1/object/sign/spark-assets/u1/old.svg?token=expired';
+    const storage = createMemoryStorage();
+    storage.setItem(STORAGE_KEYS.ideas, JSON.stringify({ version: 1, ideas: [{ id: 'old', title: 'Old', imageUrl: signed, assetPath: 'u1/old.svg', syncState: 'local' }] }));
+    const { store } = make({ storage });
+    expect(store.getIdea('old').imageUrl).toBeNull();
+  });
+
   it('reports a cloud load failure', async () => {
     const repo = fakeRepo({ list: vi.fn(async () => ({ ok: false, reason: 'PGRST', message: 'permission denied' })) });
     const { store } = make({ repo });
