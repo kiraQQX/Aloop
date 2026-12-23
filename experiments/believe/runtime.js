@@ -9,7 +9,7 @@ let isMounted = false;
    Each block holds two true and two false items; a session gets one block wrong. */
 const PRACTICE =
   { id: "p1", v: 1, block: -1,
-    x: ["Botanically, a banana counts as a berry.", "从植物学上说，香蕉是一种浆果（草莓属于浆果）。"],
+    x: ["Botanically, a banana counts as a berry.", "从植物学上说，香蕉是一种浆果。"],
     right: ["A berry develops from a single ovary and has its seeds inside the flesh, and a banana fits that description.", "浆果是由一个子房发育成的、种子藏在果肉里的果实，香蕉正好符合这些特征。"],
     wrong: ["A berry has to be small, round and juicy, and a banana is none of these.", "浆果得是小而圆、汁水多的果实，香蕉哪一条都不沾。"] };
 const ITEMS = [
