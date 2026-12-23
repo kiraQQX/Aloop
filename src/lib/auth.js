@@ -117,10 +117,13 @@ export async function signUp(email, password) {
     });
     if (error) return { ok: false, reason: error.code || 'auth_error', message: error.message };
     // With email confirmation enabled Supabase returns a user but no session.
+    // An unverified account must not look signed in or pass requireLogin.
     const needsConfirmation = !data.session;
-    currentUser.value = toAppUser(data.user);
-    emit();
-    return { ok: true, needsConfirmation, user: currentUser.value };
+    if (data.session) {
+      currentUser.value = toAppUser(data.session.user || data.user);
+      emit();
+    }
+    return { ok: true, needsConfirmation, user: data.session ? currentUser.value : null };
   } catch (error) {
     return { ok: false, reason: 'network_error', message: error?.message || 'network_error' };
   }

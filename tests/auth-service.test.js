@@ -59,11 +59,25 @@ describe('Supabase auth service', () => {
     expect(result).toEqual({ ok: false, reason: 'network_error', message: 'fetch failed' });
   });
 
-  it('flags a signup that still needs email confirmation', async () => {
+  it('flags a signup that still needs email confirmation without marking the user as signed in', async () => {
+    fakeAuth.signOut.mockResolvedValue({ error: null });
+    await authModule.signOut();
     fakeAuth.signUp.mockResolvedValue({ data: { user: authUser, session: null }, error: null });
     const result = await authModule.signUp('ada@example.com', 'secret');
     expect(result.ok).toBe(true);
     expect(result.needsConfirmation).toBe(true);
+    expect(result.user).toBeNull();
+    expect(authModule.authState.user.value).toBeNull();
+    expect(authModule.getCurrentUser()).toBeNull();
+  });
+
+  it('keeps the signed-in user when signup returns a session', async () => {
+    fakeAuth.signUp.mockResolvedValue({ data: { user: authUser, session: { access_token: 'token' } }, error: null });
+    const result = await authModule.signUp('ada@example.com', 'secret');
+    expect(result.ok).toBe(true);
+    expect(result.needsConfirmation).toBe(false);
+    expect(result.user).toMatchObject({ id: 'user-1', email: 'ada@example.com' });
+    expect(authModule.authState.user.value).toMatchObject({ id: 'user-1' });
   });
 
   it('clears the user on sign out', async () => {
