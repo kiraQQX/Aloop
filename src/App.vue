@@ -154,6 +154,12 @@ function frameDocument() {
   }
 }
 
+// Cloudflare Workers Static Assets answers /legacy.html with a redirect to the
+// extensionless /legacy path. Both URLs are the same embedded runtime document.
+function isLegacyRuntimePath(pathname) {
+  return typeof pathname === 'string' && (pathname.endsWith('/legacy.html') || pathname.endsWith('/legacy'));
+}
+
 function documentLanguage(doc) {
   return (doc?.documentElement?.getAttribute('lang') || '').toLowerCase().startsWith('en') ? 'en' : 'zh';
 }
@@ -176,7 +182,7 @@ function onFrameLoad() {
   const doc = frameDocument();
   // The About document and the legacy runtime are different documents; only the
   // legacy runtime reports hash navigation and needs the language click adapter.
-  const isLegacyRuntime = Boolean(doc?.location?.pathname?.endsWith('/legacy.html'));
+  const isLegacyRuntime = isLegacyRuntimePath(doc?.location?.pathname);
   if (isLegacyRuntime) {
     try {
       legacyWindow = frame.value?.contentWindow || null;
@@ -334,7 +340,7 @@ function onShellHashChange() {
 function onLegacyHashChange() {
   if (route.value === 'spark') return;
   try {
-    if (!frame.value?.contentWindow?.location.pathname.endsWith('/legacy.html')) return;
+    if (!isLegacyRuntimePath(frame.value?.contentWindow?.location.pathname)) return;
     const target = targetFromHash(frame.value.contentWindow.location.hash);
     route.value = target;
     const legacyHash = frame.value.contentWindow.location.hash;

@@ -40,6 +40,7 @@ describe('auth bridge push timing', () => {
   afterEach(() => {
     app?.unmount();
     document.body.innerHTML = '';
+    window.location.hash = '';
     app = undefined;
     authBridge.listeners.clear();
     authBridge.user.value = null;
@@ -76,5 +77,43 @@ describe('auth bridge push timing', () => {
     authBridge.resolveInit();
     await vi.waitFor(() => expect(applySession).toHaveBeenCalledTimes(1));
     expect(applySession).toHaveBeenCalledWith({ id: 'user-1', email: 'ada@example.com', label: 'ada' });
+  });
+
+  it('recognises the /legacy path Cloudflare redirects to and keeps hash navigation synced', async () => {
+    authBridge.user.value = { id: 'user-2', email: 'grace@example.com', label: 'grace' };
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    app = createApp(App);
+    app.mount(host);
+    await nextTick();
+    await Promise.resolve();
+
+    const frame = host.querySelector('iframe');
+    const applySession = vi.fn();
+    const legacyListeners = {};
+    const fakeWindow = {
+      location: { pathname: '/legacy', hash: '#/' },
+      Aloop: { auth: { applySession } },
+      addEventListener: vi.fn((type, callback) => { legacyListeners[type] = callback; }),
+      removeEventListener: vi.fn(),
+    };
+    const fakeDocument = {
+      location: fakeWindow.location,
+      defaultView: fakeWindow,
+      documentElement: { getAttribute: () => 'zh' },
+      getElementById: () => null,
+      querySelector: () => null,
+    };
+    Object.defineProperty(frame, 'contentWindow', { value: fakeWindow, configurable: true });
+    Object.defineProperty(frame, 'contentDocument', { value: fakeDocument, configurable: true });
+
+    frame.dispatchEvent(new Event('load'));
+    await nextTick();
+    expect(legacyListeners.hashchange).toBeTypeOf('function');
+    expect(applySession).toHaveBeenCalledWith({ id: 'user-2', email: 'grace@example.com', label: 'grace' });
+
+    fakeWindow.location.hash = '#/easysci';
+    legacyListeners.hashchange();
+    expect(window.location.hash).toBe('#/easysci');
   });
 });
