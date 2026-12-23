@@ -60,6 +60,7 @@ const copy = computed(() => language.value === 'zh'
 // session and forwards it through the bridge, so there is exactly one owner.
 let pendingAccountOpen = false;
 let pendingAccountNotice = null;
+let authInitialized = false;
 
 const account = computed(() => authState.user.value);
 const authConfigError = computed(() => authState.configError);
@@ -89,7 +90,10 @@ let unsubscribeAuth = null;
 let unsubscribeAuthEvent = null;
 
 function pushSessionToFrame() {
-  if (!bridgeEnabled) return;
+  // Before initAuth restores the persisted session `account` is still null.
+  // Pushing that null into the iframe makes the legacy router treat a signed-in
+  // user as logged out and bounce them to the login dialog.
+  if (!bridgeEnabled || !authInitialized) return;
   try {
     const apply = frame.value?.contentWindow?.Aloop?.auth?.applySession;
     if (typeof apply === 'function') apply(account.value);
@@ -390,7 +394,10 @@ onMounted(() => {
     : null;
   initAuth()
     .catch((error) => console.warn('Supabase initialisation failed:', error?.message || error))
-    .finally(() => pushSessionToFrame());
+    .finally(() => {
+      authInitialized = true;
+      pushSessionToFrame();
+    });
 });
 onBeforeUnmount(() => {
   frame.value?.removeEventListener('load', onFrameLoad);
