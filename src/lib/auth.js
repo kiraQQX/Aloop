@@ -88,12 +88,15 @@ export async function initAuth() {
   return { configured: true, error: null, user: currentUser.value };
 }
 
-export async function signIn(email, password) {
+export async function signIn(email, password, options = {}) {
   if (!supabase) {
     return { ok: false, reason: 'not_configured', message: supabaseConfigError?.message };
   }
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: String(email || '').trim(), password: String(password || '') });
+    const credentials = { email: String(email || '').trim(), password: String(password || '') };
+    const { data, error } = options.captchaToken
+      ? await supabase.auth.signInWithPassword(credentials, { captchaToken: options.captchaToken })
+      : await supabase.auth.signInWithPassword(credentials);
     if (error) return { ok: false, reason: error.code || 'auth_error', message: error.message };
     currentUser.value = toAppUser(data.user);
     emit();
@@ -103,7 +106,7 @@ export async function signIn(email, password) {
   }
 }
 
-export async function signUp(email, password) {
+export async function signUp(email, password, options = {}) {
   if (!supabase) {
     return { ok: false, reason: 'not_configured', message: supabaseConfigError?.message };
   }
@@ -111,9 +114,12 @@ export async function signUp(email, password) {
     const { data, error } = await supabase.auth.signUp({
       email: String(email || '').trim(),
       password: String(password || ''),
-      // Return verification links to the site the user actually signed up on
-      // (localhost in development, the production domain after deployment).
-      options: { emailRedirectTo: `${window.location.origin}/` },
+      options: {
+        // Return verification links to the site the user actually signed up on
+        // (localhost in development, the production domain after deployment).
+        emailRedirectTo: `${window.location.origin}/`,
+        ...(options.captchaToken ? { captchaToken: options.captchaToken } : {}),
+      },
     });
     if (error) return { ok: false, reason: error.code || 'auth_error', message: error.message };
     // With email confirmation enabled Supabase returns a user but no session.
@@ -146,13 +152,16 @@ export async function signOut() {
   }
 }
 
-export async function resendVerification(email) {
+export async function resendVerification(email, options = {}) {
   if (!supabase) return { ok: false, reason: 'not_configured', message: supabaseConfigError?.message };
   try {
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: String(email || '').trim(),
-      options: { emailRedirectTo: `${window.location.origin}/` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/`,
+        ...(options.captchaToken ? { captchaToken: options.captchaToken } : {}),
+      },
     });
     if (error) return { ok: false, reason: error.code || 'auth_error', message: error.message };
     return { ok: true };
@@ -161,11 +170,12 @@ export async function resendVerification(email) {
   }
 }
 
-export async function requestPasswordReset(email) {
+export async function requestPasswordReset(email, options = {}) {
   if (!supabase) return { ok: false, reason: 'not_configured', message: supabaseConfigError?.message };
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(String(email || '').trim(), {
       redirectTo: `${window.location.origin}/`,
+      ...(options.captchaToken ? { captchaToken: options.captchaToken } : {}),
     });
     if (error) return { ok: false, reason: error.code || 'auth_error', message: error.message };
     return { ok: true };

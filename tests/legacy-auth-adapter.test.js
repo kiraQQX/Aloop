@@ -99,12 +99,15 @@ describe('legacy auth adapter — shell mode', () => {
     const { auth, fetchMock } = runAuth({ embedded: true, bridge });
     expect(auth.mode).toBe('shell');
     expect(auth.configured).toBe(true);
-    await expect(auth.signIn('a@b.c', 'secret-1')).resolves.toMatchObject({ ok: true });
-    expect(bridge.signIn).toHaveBeenCalledWith('a@b.c', 'secret-1', {});
-    await expect(auth.signUp('a@b.c', 'secret-1')).resolves.toMatchObject({ needsConfirmation: true });
+    await expect(auth.signIn('a@b.c', 'secret-1', { captchaToken: 'cap-login' })).resolves.toMatchObject({ ok: true });
+    expect(bridge.signIn).toHaveBeenCalledWith('a@b.c', 'secret-1', { captchaToken: 'cap-login' });
+    await expect(auth.signUp('a@b.c', 'secret-1', { captchaToken: 'cap-signup' })).resolves.toMatchObject({ needsConfirmation: true });
+    expect(bridge.signUp).toHaveBeenCalledWith('a@b.c', 'secret-1', { captchaToken: 'cap-signup' });
     await expect(auth.signOut()).resolves.toMatchObject({ ok: true });
-    await expect(auth.resendVerification('a@b.c')).resolves.toMatchObject({ ok: true });
-    await expect(auth.requestPasswordReset('a@b.c')).resolves.toMatchObject({ ok: true });
+    await expect(auth.resendVerification('a@b.c', { captchaToken: 'cap-resend' })).resolves.toMatchObject({ ok: true });
+    expect(bridge.resendVerification).toHaveBeenCalledWith('a@b.c', { captchaToken: 'cap-resend' });
+    await expect(auth.requestPasswordReset('a@b.c', { captchaToken: 'cap-reset' })).resolves.toMatchObject({ ok: true });
+    expect(bridge.requestPasswordReset).toHaveBeenCalledWith('a@b.c', { captchaToken: 'cap-reset' });
     await expect(auth.updatePassword('new-secret-1')).resolves.toMatchObject({ ok: true });
     // Shell mode keeps REST fully disabled, even if a public config exists.
     expect(fetchMock).not.toHaveBeenCalled();

@@ -6,6 +6,8 @@ const fakeAuth = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
   signUp: vi.fn(),
   signOut: vi.fn(),
+  resend: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
 }));
 
 vi.mock('../src/lib/supabase', () => ({
@@ -90,6 +92,35 @@ describe('Supabase auth service', () => {
     expect(result.needsConfirmation).toBe(false);
     expect(result.user).toMatchObject({ id: 'user-1', email: 'ada@example.com' });
     expect(authModule.authState.user.value).toMatchObject({ id: 'user-1' });
+  });
+
+  it('forwards the CAPTCHA token for signup, login, resend and password reset', async () => {
+    fakeAuth.signUp.mockResolvedValue({ data: { user: authUser, session: null }, error: null });
+    fakeAuth.signInWithPassword.mockResolvedValue({ data: { user: authUser }, error: null });
+    fakeAuth.resend.mockResolvedValue({ error: null });
+    fakeAuth.resetPasswordForEmail.mockResolvedValue({ error: null });
+    await authModule.signUp('ada@example.com', 'secret', { captchaToken: 'captcha-signup' });
+    expect(fakeAuth.signUp).toHaveBeenCalledWith({
+      email: 'ada@example.com',
+      password: 'secret',
+      options: { emailRedirectTo: expect.stringMatching(/^https?:\/\/.+\/$/), captchaToken: 'captcha-signup' },
+    });
+    await authModule.signIn('ada@example.com', 'secret', { captchaToken: 'captcha-login' });
+    expect(fakeAuth.signInWithPassword).toHaveBeenCalledWith(
+      { email: 'ada@example.com', password: 'secret' },
+      { captchaToken: 'captcha-login' },
+    );
+    await authModule.resendVerification('ada@example.com', { captchaToken: 'captcha-resend' });
+    expect(fakeAuth.resend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: 'ada@example.com',
+      options: { emailRedirectTo: expect.stringMatching(/^https?:\/\/.+\/$/), captchaToken: 'captcha-resend' },
+    });
+    await authModule.requestPasswordReset('ada@example.com', { captchaToken: 'captcha-reset' });
+    expect(fakeAuth.resetPasswordForEmail).toHaveBeenCalledWith('ada@example.com', {
+      redirectTo: expect.stringMatching(/^https?:\/\/.+\/$/),
+      captchaToken: 'captcha-reset',
+    });
   });
 
   it('clears the user on sign out', async () => {

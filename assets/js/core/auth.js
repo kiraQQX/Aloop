@@ -242,7 +242,7 @@
     async resendVerification(email, options = {}) {
       if (backend) {
         return typeof backend.resendVerification === "function"
-          ? backend.resendVerification(email)
+          ? backend.resendVerification(email, options)
           : { ok: false, reason: "not_supported" };
       }
       return request("resend", {
@@ -254,7 +254,7 @@
     async requestPasswordReset(email, options = {}) {
       if (backend) {
         return typeof backend.requestPasswordReset === "function"
-          ? backend.requestPasswordReset(email)
+          ? backend.requestPasswordReset(email, options)
           : { ok: false, reason: "not_supported" };
       }
       return request("recover", {
