@@ -71,6 +71,18 @@ describe('Supabase auth service', () => {
     expect(authModule.getCurrentUser()).toBeNull();
   });
 
+  it('treats an already-registered email with empty identities as a generic pending signup', async () => {
+    fakeAuth.signOut.mockResolvedValue({ error: null });
+    await authModule.signOut();
+    fakeAuth.signUp.mockResolvedValue({
+      data: { user: { ...authUser, identities: [] }, session: null },
+      error: null,
+    });
+    const result = await authModule.signUp('ada@example.com', 'secret');
+    expect(result).toMatchObject({ ok: true, needsConfirmation: true, user: null });
+    expect(authModule.authState.user.value).toBeNull();
+  });
+
   it('keeps the signed-in user when signup returns a session', async () => {
     fakeAuth.signUp.mockResolvedValue({ data: { user: authUser, session: { access_token: 'token' } }, error: null });
     const result = await authModule.signUp('ada@example.com', 'secret');

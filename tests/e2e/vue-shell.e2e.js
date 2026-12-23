@@ -82,7 +82,7 @@ test('the protected beLieve route asks for login, shows no debug hints, and work
 
   await legacy.locator('#authEmail').fill('ada@example.com');
   await legacy.locator('#authForm button[type="submit"]').click();
-  await expect(legacy.locator('#authMessage')).toContainText('ada@example.com');
+  await expect(legacy.locator('#authMessage')).toContainText('如果该邮箱尚未注册，你将收到邮件');
   await expect(legacy.locator('#authResend')).toBeVisible();
   expect(seen.signup).toHaveLength(1);
   expect(seen.signup[0].email).toBe('ada@example.com');

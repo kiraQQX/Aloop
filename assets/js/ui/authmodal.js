@@ -177,12 +177,13 @@
       document.dispatchEvent(new CustomEvent("aloop:auth-success", { detail: { user: result.user } }));
       return;
     }
-    // Verification email is on its way: switch to the login tab, keep the address, explain the next step.
+    // Whether the address is new or already registered, the response must look
+    // the same: Supabase sends nothing for existing accounts (identities is empty).
     setMode("login", { keepMessage: true });
     emailInput.value = email;
     password.value = "";
     confirm.value = "";
-    say("auth.signupSent", { email });
+    say("auth.signupSent");
     showResend(true);
   }
 
