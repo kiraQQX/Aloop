@@ -55,7 +55,7 @@ const ITEMS = [
     wrong: ["The structure was designed to cancel out thermal expansion, so its height stays the same all year.", "铁塔在设计时已经抵消了热胀冷缩，一年四季高度不变。"] },
   { id: "f5", v: 0, block: 2,
     x: ["Eating sugar makes children hyperactive.", "小孩吃了糖会变得特别亢奋。"],
-    right: ["Double-blind trials found no such effect. Parents who expect it are more likely to see it.", "双盲实验并没发现这种作用。家长存在锚定效应（心里先认定了），看孩子就更容易觉得他闹。"],
+    right: ["Double-blind trials found no such effect. Parents who expect it are more likely to see it.", "双盲实验并没发现这种作用。家长若抱有这种预期，就更容易觉得孩子闹。"],
     wrong: ["Sugar raises blood glucose quickly, and the burst of energy shows up as restlessness.", "糖让血糖迅速升高，多出来的能量就表现为坐不住、闹腾。"] },
   { id: "f6", v: 0, block: 2,
     x: ["Regularly cracking your knuckles leads to arthritis.", "经常掰手指会得关节炎。"],
@@ -84,7 +84,7 @@ const ARMS = {
   B: { name: "ai", ref: "refAI", group: "grp_ai" },
   C: { name: "human", ref: "refHuman", group: "grp_human" }
 };
-const APP_VERSION = "0.2.0";
+const APP_VERSION = "0.2.1";
 
 const STR = {
   zh: {
