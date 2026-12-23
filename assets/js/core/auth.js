@@ -111,7 +111,8 @@
     if (code === "invalid_credentials" || message.includes("invalid login credentials")) return "invalid_credentials";
     if (code === "weak_password" || message.includes("password should be")) return "weak_password";
     if (code === "captcha_failed" || message.includes("captcha")) return "captcha_failed";
-    if (status === 429 || code.includes("rate_limit")) return "rate_limit";
+    if (status === 429 || code.includes("rate_limit") || message.includes("rate limit")) return "rate_limit";
+    if (status >= 500 || code.includes("email_sending") || /error sending|sending.*email|send.*email/.test(message)) return "email_send_failed";
     if (code === "signup_disabled" || code === "email_provider_disabled") return "not_configured";
     return "unknown";
   }

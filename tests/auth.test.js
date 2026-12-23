@@ -68,6 +68,26 @@ describe('email authentication client', () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).gotrue_meta_security).toEqual({ captcha_token: 'turnstile-token' });
   });
 
+  it('forwards the CAPTCHA token when resending and classifies resend failures', async () => {
+    const auth = await loadAuth();
+    fetchMock.mockResolvedValueOnce(reply(200, {}));
+    await expect(auth.resendVerification('ada@example.com', { captchaToken: 'turnstile-token' })).resolves.toMatchObject({ ok: true });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      type: 'signup',
+      email: 'ada@example.com',
+      gotrue_meta_security: { captcha_token: 'turnstile-token' },
+    });
+
+    fetchMock.mockResolvedValueOnce(reply(429, { error_code: 'over_email_send_rate_limit' }));
+    await expect(auth.resendVerification('ada@example.com')).resolves.toMatchObject({ ok: false, reason: 'rate_limit' });
+
+    fetchMock.mockResolvedValueOnce(reply(500, { error_code: 'unexpected_failure', msg: 'Error sending confirmation email' }));
+    await expect(auth.resendVerification('ada@example.com')).resolves.toMatchObject({ ok: false, reason: 'email_send_failed' });
+
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await expect(auth.resendVerification('ada@example.com')).resolves.toMatchObject({ ok: false, reason: 'network' });
+  });
+
   it('logs in with the password grant, stores the session and restores it on the next load', async () => {
     fetchMock.mockResolvedValue(reply(200, SESSION_BODY));
     const auth = await loadAuth();

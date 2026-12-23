@@ -152,6 +152,17 @@ export async function signOut() {
   }
 }
 
+function classifyResendError(error) {
+  const status = Number(error?.status) || 0;
+  const code = String(error?.code || error?.name || '').toLowerCase();
+  const message = String(error?.message || '').toLowerCase();
+  const text = `${code} ${message}`;
+  if (status === 429 || text.includes('rate_limit') || /rate limit|too many/.test(message)) return 'rate_limit';
+  if (status >= 500 || /smtp|email_sending|error sending|sending.*email|send.*email/.test(text)) return 'email_send_failed';
+  if (status === 0 || /fetch|network|timeout|econn|abort/.test(text)) return 'network';
+  return error?.code || 'auth_error';
+}
+
 export async function resendVerification(email, options = {}) {
   if (!supabase) return { ok: false, reason: 'not_configured', message: supabaseConfigError?.message };
   try {
@@ -163,10 +174,10 @@ export async function resendVerification(email, options = {}) {
         ...(options.captchaToken ? { captchaToken: options.captchaToken } : {}),
       },
     });
-    if (error) return { ok: false, reason: error.code || 'auth_error', message: error.message };
+    if (error) return { ok: false, reason: classifyResendError(error), message: error.message };
     return { ok: true };
   } catch (error) {
-    return { ok: false, reason: 'network_error', message: error?.message || 'network_error' };
+    return { ok: false, reason: 'network', message: error?.message || 'network_error' };
   }
 }
 

@@ -123,6 +123,15 @@ describe('Supabase auth service', () => {
     });
   });
 
+  it('classifies resend failures into rate limit, send failure and network errors', async () => {
+    fakeAuth.resend.mockResolvedValueOnce({ error: { status: 429, code: 'over_email_send_rate_limit', message: 'Email rate limit exceeded' } });
+    await expect(authModule.resendVerification('ada@example.com')).resolves.toMatchObject({ ok: false, reason: 'rate_limit' });
+    fakeAuth.resend.mockResolvedValueOnce({ error: { status: 500, code: 'unexpected_failure', message: 'Error sending confirmation email' } });
+    await expect(authModule.resendVerification('ada@example.com')).resolves.toMatchObject({ ok: false, reason: 'email_send_failed' });
+    fakeAuth.resend.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await expect(authModule.resendVerification('ada@example.com')).resolves.toMatchObject({ ok: false, reason: 'network' });
+  });
+
   it('clears the user on sign out', async () => {
     fakeAuth.signOut.mockResolvedValue({ error: null });
     const result = await authModule.signOut();

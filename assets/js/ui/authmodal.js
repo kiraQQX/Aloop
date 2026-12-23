@@ -28,6 +28,9 @@
   let captchaToken = "";
   let captchaWidget = null;
   let captchaScript = null;
+  let resendTimer = null;
+  let resendRemaining = 0;
+  const RESEND_COOLDOWN_SECONDS = 60;
 
   function t(key) { return Aloop.i18n ? Aloop.i18n.t(key) : key; }
   function say(key, vars) {
@@ -71,10 +74,35 @@
     if (captchaWidget !== null && window.turnstile) window.turnstile.reset(captchaWidget);
   }
 
+  function renderResendButton() {
+    if (!resendButton) return;
+    if (resendRemaining > 0) {
+      resendButton.disabled = true;
+      resendButton.textContent = t("auth.resendCountdown").replace("{seconds}", String(resendRemaining));
+      return;
+    }
+    resendButton.disabled = busy;
+    resendButton.textContent = t("auth.resend");
+  }
+  function startResendCooldown() {
+    window.clearInterval(resendTimer);
+    resendRemaining = RESEND_COOLDOWN_SECONDS;
+    renderResendButton();
+    resendTimer = window.setInterval(() => {
+      resendRemaining -= 1;
+      if (resendRemaining <= 0) {
+        resendRemaining = 0;
+        window.clearInterval(resendTimer);
+        resendTimer = null;
+      }
+      renderResendButton();
+    }, 1000);
+  }
+
   function setBusy(next) {
     busy = next;
     if (submitButton) submitButton.disabled = next;
-    if (resendButton) resendButton.disabled = next;
+    renderResendButton();
   }
 
   function setMode(next, { keepMessage = false } = {}) {
@@ -161,7 +189,9 @@
     weak_password: "auth.weakPassword",
     captcha_failed: "auth.validation.captcha",
     rate_limit: "auth.rateLimit",
+    email_send_failed: "auth.emailSendFailed",
     network: "auth.network",
+    network_error: "auth.network",
     not_configured: "auth.notConfigured",
     no_session: "auth.recoveryFailed",
     not_supported: "auth.error",
@@ -240,7 +270,7 @@
   });
 
   resendButton?.addEventListener("click", async () => {
-    if (busy) return;
+    if (busy || resendRemaining > 0) return;
     const email = emailInput.value.trim();
     if (!EMAIL_PATTERN.test(email)) { say("auth.validation.email"); emailInput.focus(); return; }
     if (captchaKey() && !captchaToken) { say("auth.validation.captcha"); return; }
@@ -248,7 +278,12 @@
     try {
       const result = await Aloop.auth.resendVerification(email, { captchaToken });
       resetCaptcha();
-      say(result.ok ? "auth.resendSent" : (ERROR_KEYS[result.reason] || "auth.error"));
+      if (!result.ok) {
+        say(ERROR_KEYS[result.reason] || "auth.error");
+        return;
+      }
+      say("auth.resendSent");
+      startResendCooldown();
     } finally { setBusy(false); }
   });
 
