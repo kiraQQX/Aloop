@@ -240,6 +240,13 @@
       return { ok: true };
     },
 
+    // Shell mode asks the parent Spark store whether signing out would discard
+    // unsynced cloud edits. Standalone pages have no Spark module.
+    async unsyncedSparkCount() {
+      if (!backend || typeof backend.unsyncedSparkCount !== "function") return 0;
+      return backend.unsyncedSparkCount();
+    },
+
     async resendVerification(email, options = {}) {
       if (backend) {
         return typeof backend.resendVerification === "function"

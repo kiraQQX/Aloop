@@ -7,6 +7,8 @@ const DICT = {
   'auth.rateLimit': '操作过于频繁，请稍后再试。',
   'auth.emailSendFailed': '验证邮件发送失败，请稍后重试。',
   'auth.network': '网络异常，请稍后重试。',
+  'auth.signoutConfirm': '确定退出当前账号吗？',
+  'auth.signoutUnsavedConfirm': '有 {count} 条云端灵感存在未同步的修改，退出登录后这些修改会丢失。确定仍要退出吗？',
 };
 
 function buildModalDom() {
@@ -99,5 +101,27 @@ describe('account dialog resend verification', () => {
     expect(document.getElementById('authMessage').textContent).toBe(expected);
     expect(resend.disabled).toBe(false);
     expect(resend.textContent).toBe(DICT['auth.resend']);
+  });
+
+  it('warns that unsynced cloud changes will be lost before signing out', async () => {
+    await loadModal();
+    const signOut = vi.fn().mockResolvedValue({ ok: true });
+    const unsyncedCount = vi.fn().mockResolvedValue(2);
+    window.Aloop.auth.user = { id: 'user-1', label: 'ada' };
+    window.Aloop.auth.signOut = signOut;
+    window.Aloop.auth.unsyncedSparkCount = unsyncedCount;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    document.getElementById('authOpen').click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(confirm).toHaveBeenCalledWith(
+      '有 2 条云端灵感存在未同步的修改，退出登录后这些修改会丢失。确定仍要退出吗？',
+    );
+    expect(signOut).not.toHaveBeenCalled();
+
+    confirm.mockReturnValue(true);
+    document.getElementById('authOpen').click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(signOut).toHaveBeenCalledTimes(1);
   });
 });

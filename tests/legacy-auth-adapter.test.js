@@ -95,6 +95,7 @@ describe('legacy auth adapter — shell mode', () => {
       resendVerification: vi.fn().mockResolvedValue({ ok: true }),
       requestPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
       updatePassword: vi.fn().mockResolvedValue({ ok: true }),
+      unsyncedSparkCount: vi.fn().mockResolvedValue(2),
     };
     const { auth, fetchMock } = runAuth({ embedded: true, bridge });
     expect(auth.mode).toBe('shell');
@@ -109,6 +110,8 @@ describe('legacy auth adapter — shell mode', () => {
     await expect(auth.requestPasswordReset('a@b.c', { captchaToken: 'cap-reset' })).resolves.toMatchObject({ ok: true });
     expect(bridge.requestPasswordReset).toHaveBeenCalledWith('a@b.c', { captchaToken: 'cap-reset' });
     await expect(auth.updatePassword('new-secret-1')).resolves.toMatchObject({ ok: true });
+    await expect(auth.unsyncedSparkCount()).resolves.toBe(2);
+    expect(bridge.unsyncedSparkCount).toHaveBeenCalledTimes(1);
     // Shell mode keeps REST fully disabled, even if a public config exists.
     expect(fetchMock).not.toHaveBeenCalled();
   });

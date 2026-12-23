@@ -438,15 +438,21 @@ export function createSparkStore({ storage, repo, adapterFactory, now = () => ne
     },
     setUser(user) {
       const previous = state.user;
-      state.user = user ? { id: user.id, label: user.label || user.email || '' } : null;
-      if (previous && !user) {
-        // Cloud copies follow the account: do not leave them on a shared device.
-        state.ideas = state.ideas.filter((idea) => idea.syncState !== 'synced');
+      const next = user ? { id: user.id, label: user.label || user.email || '' } : null;
+      const accountChanged = Boolean(previous && (!next || next.id !== previous.id));
+      state.user = next;
+      if (accountChanged) {
+        // Cloud copies follow the account: drop every in-cloud idea (including
+        // dirty ones that were never re-synced) so another account cannot see them.
+        state.ideas = state.ideas.filter((idea) => !idea.inCloud);
         persistIdeas();
       }
     },
     get canSync() {
       return Boolean(state.user && state.cloud.configured);
+    },
+    get unsyncedCloudCount() {
+      return state.ideas.filter((idea) => idea.inCloud && idea.syncState !== 'synced').length;
     },
     async syncIdea(id) {
       const idea = api.getIdea(id);

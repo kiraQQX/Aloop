@@ -78,6 +78,10 @@ if (typeof window !== 'undefined' && bridgeEnabled) {
     signIn,
     signUp,
     signOut,
+    unsyncedSparkCount: async () => {
+      const { useSparkStore } = await import('./features/spark/sparkStore');
+      return useSparkStore().unsyncedCloudCount;
+    },
     getUser: getCurrentUser,
     subscribe: subscribeAuth,
     resendVerification,

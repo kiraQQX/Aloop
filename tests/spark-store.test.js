@@ -323,6 +323,37 @@ describe('cloud sync keeps local and cloud states distinct and honest', () => {
     expect(store.state.cloud.error.message).toBe('permission denied');
   });
 
+  it('clears dirty in-cloud ideas on sign-out while keeping local-only ideas', async () => {
+    const { store } = make();
+    store.setCloud({ configured: true });
+    store.setUser(user);
+    const cloud = store.createIdea({ title: 'Cloud idea' });
+    await store.syncIdea(cloud.id);
+    store.updateIdea(cloud.id, { title: 'Unsaved local edit' });
+    const local = store.createIdea({ title: 'Local only' });
+    expect(store.getIdea(cloud.id)).toMatchObject({ inCloud: true, syncState: 'dirty' });
+    expect(store.unsyncedCloudCount).toBe(1);
+
+    store.setUser(null);
+    expect(store.getIdea(cloud.id)).toBeNull();
+    expect(store.getIdea(local.id)).not.toBeNull();
+    expect(store.unsyncedCloudCount).toBe(0);
+  });
+
+  it('drops the previous account cloud records when another account signs in', async () => {
+    const { store } = make();
+    store.setCloud({ configured: true });
+    store.setUser(user);
+    const cloud = store.createIdea({ title: 'Account A cloud' });
+    await store.syncIdea(cloud.id);
+    store.updateIdea(cloud.id, { title: 'Account A unsynced' });
+    const local = store.createIdea({ title: 'Device local' });
+
+    store.setUser({ id: 'user-2', label: 'other' });
+    expect(store.getIdea(cloud.id)).toBeNull();
+    expect(store.getIdea(local.id)).not.toBeNull();
+  });
+
   it('keeps an idea when its cloud deletion fails', async () => {
     const repo = fakeRepo({ remove: vi.fn(async () => ({ ok: false, message: 'denied' })) });
     const { store } = make({ repo });

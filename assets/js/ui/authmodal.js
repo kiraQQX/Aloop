@@ -163,9 +163,14 @@
     document.dispatchEvent(new CustomEvent("aloop:auth-modal-closed"));
   }
 
-  openButton?.addEventListener("click", () => {
+  openButton?.addEventListener("click", async () => {
     if (!Aloop.auth?.user) { open(); return; }
-    if (window.confirm(t("auth.signoutConfirm"))) Aloop.auth.signOut();
+    let unsynced = 0;
+    try {
+      unsynced = typeof Aloop.auth.unsyncedSparkCount === "function" ? await Aloop.auth.unsyncedSparkCount() : 0;
+    } catch (_) { unsynced = 0; }
+    const key = unsynced > 0 ? "auth.signoutUnsavedConfirm" : "auth.signoutConfirm";
+    if (window.confirm(t(key).replace("{count}", String(unsynced)))) Aloop.auth.signOut();
   });
   Aloop.auth?.onChange(syncAccountLabel);
   document.addEventListener("aloop:language", syncAccountLabel);
