@@ -34,6 +34,10 @@ $$;
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   display_name text,
+  gender text check (gender is null or gender in ('female', 'male', 'nonbinary', 'prefer_not_to_say')),
+  age integer check (age is null or age between 13 and 120),
+  major text,
+  major_detail text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -76,6 +80,11 @@ begin
   return new;
 end;
 $$;
+
+alter table public.profiles add column if not exists gender text;
+alter table public.profiles add column if not exists age integer;
+alter table public.profiles add column if not exists major text;
+alter table public.profiles add column if not exists major_detail text;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created

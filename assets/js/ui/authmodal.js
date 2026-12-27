@@ -3,6 +3,10 @@
   const backdrop = document.getElementById("authBackdrop");
   const modal = document.getElementById("authModal");
   const openButton = document.getElementById("authOpen");
+  const profileOpen = document.getElementById("profileOpen");
+  const profileBackdrop = document.getElementById("profileBackdrop");
+  const profileClose = document.getElementById("profileClose");
+  const profileForm = document.getElementById("profileForm");
   const closeButton = document.getElementById("authClose");
   const loginTab = document.getElementById("authLoginTab");
   const signupTab = document.getElementById("authSignupTab");
@@ -14,6 +18,12 @@
   const passwordLabel = document.getElementById("authPasswordLabel");
   const confirmWrap = document.getElementById("authConfirmWrap");
   const confirm = document.getElementById("authConfirm");
+  const profileFields = document.getElementById("authProfileFields");
+  const displayName = document.getElementById("authDisplayName");
+  const gender = document.getElementById("authGender");
+  const age = document.getElementById("authAge");
+  const major = document.getElementById("authMajor");
+  const majorDetail = document.getElementById("authMajorDetail");
   const captchaWrap = document.getElementById("authCaptcha");
   const submitButton = document.querySelector("#authForm .auth-submit");
   const submitLabel = document.querySelector("#authForm .auth-submit span");
@@ -119,6 +129,7 @@
     submitLabel.textContent = t(isRecovery ? "auth.recoverySubmit" : (isSignup ? "auth.submit.signup" : "auth.submit.login"));
     if (emailWrap) emailWrap.hidden = isRecovery;
     confirmWrap.hidden = !isSignup && !isRecovery;
+    if (profileFields) profileFields.hidden = !isSignup;
     passwordLabel.textContent = t(isRecovery ? "auth.newPassword" : "auth.password");
     passwordLabel.dataset.i18n = isRecovery ? "auth.newPassword" : "auth.password";
     password.autocomplete = (isSignup || isRecovery) ? "new-password" : "current-password";
@@ -135,7 +146,12 @@
     openButton.textContent = t(signedIn ? "nav.account" : "nav.auth").replace("{id}", Aloop.auth?.user?.label || "");
     openButton.setAttribute("aria-label", t(signedIn ? "auth.signoutLabel" : "nav.auth"));
     openButton.dataset.i18n = signedIn ? "nav.account" : "nav.auth";
+    if (profileOpen) profileOpen.hidden = !signedIn;
   }
+  function openProfile() { if (!profileBackdrop) return; const p = Aloop.auth?.user?.profile || {}; ["displayName","gender","age","major","majorDetail"].forEach(k => { const el = document.getElementById(`profile${k[0].toUpperCase()}${k.slice(1)}`); if (el) el.value = p[k] || localStorage.getItem(`aloop_profile_${k}`) || ""; }); profileBackdrop.hidden = false; }
+  profileOpen?.addEventListener("click", openProfile);
+  profileClose?.addEventListener("click", () => { profileBackdrop.hidden = true; });
+  profileForm?.addEventListener("submit", event => { event.preventDefault(); const value = id => document.getElementById(id)?.value || ""; const values = { displayName: value("profileDisplayName").trim(), gender: value("profileGender"), age: value("profileAge"), major: value("profileMajor"), majorDetail: value("profileMajorDetail").trim() }; Object.entries(values).forEach(([k,v]) => localStorage.setItem(`aloop_profile_${k}`, v)); document.getElementById("profileMessage").textContent = "资料已保存。"; });
 
   /* options.notice: "verified" | "verify_failed" | "recovery" - set by the page shell. */
   function open(options = {}) {
@@ -203,7 +219,7 @@
   };
 
   async function submitSignup(email) {
-    const result = await Aloop.auth.signUp(email, password.value, { captchaToken });
+    const result = await Aloop.auth.signUp(email, password.value, { captchaToken, profile: { displayName: displayName?.value, gender: gender?.value, age: age?.value, major: major?.value, majorDetail: majorDetail?.value } });
     resetCaptcha();
     if (!result.ok) { say(ERROR_KEYS[result.reason] || "auth.error"); return; }
     if (!result.needsConfirmation) {

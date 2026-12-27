@@ -22,6 +22,22 @@ export async function ensureProfile(user) {
   return data;
 }
 
+export async function updateProfile(userId, profile) {
+  const db = client();
+  if (!db || !userId) return { ok: false, reason: 'not_configured' };
+  const row = {
+    id: userId,
+    display_name: profile?.displayName?.trim() || null,
+    gender: profile?.gender || null,
+    age: profile?.age ? Number(profile.age) : null,
+    major: profile?.major?.trim() || null,
+    major_detail: profile?.majorDetail?.trim() || null,
+  };
+  const { data, error } = await db.from('profiles').upsert(row, { onConflict: 'id' }).select('*').maybeSingle();
+  if (error) return { ok: false, reason: 'write_failed', message: error.message };
+  return { ok: true, data };
+}
+
 export async function listExperimentSessions() {
   const db = client();
   if (!db) return { ok: false, reason: 'not_configured', data: [] };

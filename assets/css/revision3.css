@@ -1,7 +1,7 @@
 /* Revision 3: contour-map background (CHG-5), light hero, language switch, Smart Brain, particle stage. */
 html { background: linear-gradient(180deg, var(--bg-contour-top), var(--bg-contour-bottom)) fixed; }
 body { background: transparent; }
-body::before { position: fixed; z-index: -1; inset: 0; content: ""; pointer-events: none; background: url("../img/contours.svg") center / cover no-repeat; }
+body::before { position: fixed; z-index: -1; inset: -2%; content: ""; pointer-events: none; opacity: .58; filter: blur(.35px); background: url("../img/contours.svg") center / 112% 112% no-repeat; }
 @media (forced-colors: active), print { body::before { display: none; } }
 
 /* Hero on the light contour map: remove dark gradients, use dark text. */

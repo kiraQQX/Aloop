@@ -66,7 +66,7 @@
         const meshes = meshesById.get(it.id); if (!meshes) continue;
         const v = data.visibility(it, s), sel = it.id === s.selectedId, hov = !sel && it.id === s.hoverId;
         const op = v.faded ? .12 : (it.cat === "cortex" ? s.cortexOpacity : 1);
-        const em = sel ? 0xf2cc4d : hov ? 0x5ab7bd : 0, ei = sel ? .48 : hov ? .22 : 0;
+        const em = sel ? 0xffb300 : hov ? 0x00a6b2 : 0, ei = sel ? 1.15 : hov ? .55 : 0;
         const sig = `${v.hidden}|${op}|${em}|${ei}`;
         for (const m of meshes) {
           if (applied.get(m) !== sig) {

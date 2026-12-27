@@ -54,6 +54,7 @@
       <div class="topbar-spacer" aria-hidden="true"></div>
       <div class="topbar-actions">
         <button class="auth-trigger" id="authOpen" type="button" data-i18n="nav.auth" data-sound="chime">登录 / 注册</button>
+        <button class="auth-trigger profile-trigger" id="profileOpen" type="button" hidden>个人中心</button>
         <span class="topbar-divider" aria-hidden="true"></span>
         <div class="lang-switch" id="langToggle" role="group" aria-label="Switch language" data-i18n-attr="aria-label:nav.langLabel"><button type="button" data-lang-set="zh" aria-pressed="true" lang="zh-CN" data-sound="chime">中</button><button type="button" data-lang-set="en" aria-pressed="false" lang="en" data-sound="chime">EN</button></div>
       </div>
@@ -92,12 +93,39 @@
           <label class="field-label" for="authConfirm" data-i18n="auth.confirm">确认密码</label>
           <input class="text-field" id="authConfirm" name="confirm" type="password" autocomplete="new-password">
         </div>
+        <div id="authProfileFields" hidden>
+          <label class="field-label" for="authDisplayName">昵称（可匿名）</label>
+          <input class="text-field" id="authDisplayName" name="displayName" maxlength="40" autocomplete="nickname" placeholder="例如：研究者001">
+          <label class="field-label" for="authGender">性别</label>
+          <select class="text-field" id="authGender" name="gender"><option value="">请选择</option><option value="female">女</option><option value="male">男</option><option value="nonbinary">非二元</option><option value="prefer_not_to_say">不愿透露</option></select>
+          <label class="field-label" for="authAge">年龄</label>
+          <input class="text-field" id="authAge" name="age" type="number" min="13" max="120" inputmode="numeric">
+          <label class="field-label" for="authMajor">专业领域</label>
+          <select class="text-field" id="authMajor" name="major"><option value="">请选择</option><option>心理学</option><option>认知科学</option><option>神经科学</option><option>教育学</option><option>计算机科学</option><option>医学与生命科学</option><option>社会科学</option><option>其他</option></select>
+          <label class="field-label" for="authMajorDetail">专业细分（可选）</label>
+          <input class="text-field" id="authMajorDetail" name="majorDetail" maxlength="80" placeholder="例如：实验心理学 / 人机交互">
+        </div>
         <div id="authCaptcha" class="auth-captcha" hidden></div>
         <button class="primary-pill auth-submit" type="submit"><span data-i18n="auth.submit.login">登录</span></button>
       </form>
       <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
       <button class="auth-resend" id="authResend" type="button" hidden data-i18n="auth.resend">重新发送验证邮件</button>
       <button class="auth-resend" id="authForgot" type="button" hidden data-i18n="auth.forgot">忘记密码？</button>
+    </section>
+  </div>
+  <div class="auth-backdrop" id="profileBackdrop" hidden>
+    <section class="auth-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <button class="icon-button modal-close" id="profileClose" type="button" aria-label="关闭">×</button>
+      <p class="panel-kicker">ALOOP PROFILE</p><h2 id="profileTitle">个人中心</h2>
+      <p class="auth-message">资料仅用于实验分层与记录，可随时修改。</p>
+      <form id="profileForm">
+        <label class="field-label" for="profileDisplayName">昵称（可匿名）</label><input class="text-field" id="profileDisplayName" maxlength="40">
+        <label class="field-label" for="profileGender">性别</label><select class="text-field" id="profileGender"><option value="">请选择</option><option value="female">女</option><option value="male">男</option><option value="nonbinary">非二元</option><option value="prefer_not_to_say">不愿透露</option></select>
+        <label class="field-label" for="profileAge">年龄</label><input class="text-field" id="profileAge" type="number" min="13" max="120">
+        <label class="field-label" for="profileMajor">专业领域</label><select class="text-field" id="profileMajor"><option value="">请选择</option><option>心理学</option><option>认知科学</option><option>神经科学</option><option>教育学</option><option>计算机科学</option><option>医学与生命科学</option><option>社会科学</option><option>其他</option></select>
+        <label class="field-label" for="profileMajorDetail">专业细分</label><input class="text-field" id="profileMajorDetail" maxlength="80">
+        <button class="primary-pill" type="submit"><span>保存资料</span></button><p class="auth-message" id="profileMessage" role="status"></p>
+      </form>
     </section>
   </div>
 

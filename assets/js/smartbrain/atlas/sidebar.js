@@ -80,7 +80,7 @@
         .map(key => data.byKey.get(key))
         .filter(row => row && row.id !== it.id)
         .slice(0, 4);
-      const tabs = [it, ...related];
+      const tabs = [it];
       const summary = card.summary ? (card.summary[Aloop.i18n?.lang === "en" ? "en" : "zh"] || card.summary) : t("atlas.stubBody");
       const does = card.does?.[Aloop.i18n?.lang === "en" ? "en" : "zh"] || [];
       host.hidden = false;

@@ -118,6 +118,7 @@ export async function signUp(email, password, options = {}) {
         // Return verification links to the site the user actually signed up on
         // (localhost in development, the production domain after deployment).
         emailRedirectTo: `${window.location.origin}/`,
+        ...(options.profile ? { data: { display_name: options.profile.displayName || null, gender: options.profile.gender || null, age: options.profile.age || null, major: options.profile.major || null, major_detail: options.profile.majorDetail || null } } : {}),
         ...(options.captchaToken ? { captchaToken: options.captchaToken } : {}),
       },
     });

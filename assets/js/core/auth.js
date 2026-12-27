@@ -211,7 +211,7 @@
       if (backend) return backend.signUp(email, password, options);
       const result = await request("signup", {
         query: { redirect_to: `${siteUrl()}/` },
-        body: { email, password, ...security(options.captchaToken) },
+        body: { email, password, ...(options.profile ? { data: { display_name: options.profile.displayName || null, gender: options.profile.gender || null, age: options.profile.age || null, major: options.profile.major || null, major_detail: options.profile.majorDetail || null } } : {}), ...security(options.captchaToken) },
       });
       if (!result.ok) return result;
       // Projects with "Confirm email" disabled return a session straight away.
