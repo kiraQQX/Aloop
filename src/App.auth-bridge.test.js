@@ -28,6 +28,7 @@ vi.mock('./lib/auth', async () => {
     subscribeAuth: vi.fn((callback) => { listeners.add(callback); return () => listeners.delete(callback); }),
     subscribeAuthEvent: vi.fn(() => () => {}),
     updatePassword: noop,
+    updateUserProfile: noop,
   };
 });
 

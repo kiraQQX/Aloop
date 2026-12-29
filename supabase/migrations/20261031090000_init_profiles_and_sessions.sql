@@ -34,6 +34,10 @@ $$;
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   display_name text,
+  gender text check (gender is null or gender in ('female', 'male', 'nonbinary', 'prefer_not_to_say')),
+  age integer check (age is null or age between 13 and 120),
+  major text,
+  major_detail text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -70,12 +74,24 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, display_name)
-  values (new.id, coalesce(new.raw_user_meta_data ->> 'display_name', split_part(coalesce(new.email, ''), '@', 1)))
+  insert into public.profiles (id, display_name, gender, age, major, major_detail)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'display_name', split_part(coalesce(new.email, ''), '@', 1)),
+    nullif(new.raw_user_meta_data ->> 'gender', ''),
+    case when (new.raw_user_meta_data ->> 'age') ~ '^[0-9]{1,3}$' then (new.raw_user_meta_data ->> 'age')::integer else null end,
+    nullif(new.raw_user_meta_data ->> 'major', ''),
+    nullif(new.raw_user_meta_data ->> 'major_detail', '')
+  )
   on conflict (id) do nothing;
   return new;
 end;
 $$;
+
+alter table public.profiles add column if not exists gender text;
+alter table public.profiles add column if not exists age integer;
+alter table public.profiles add column if not exists major text;
+alter table public.profiles add column if not exists major_detail text;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created

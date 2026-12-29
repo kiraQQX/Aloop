@@ -54,7 +54,7 @@
 .atlas-rows { list-style: none; margin: 0 0 6px; padding: 0 0 0 22px; }
 .atlas-row { display: flex; align-items: center; gap: 8px; border-radius: 8px; }
 .atlas-row.is-hover { background: #eaf6f7; }
-.atlas-row.is-selected { background: #fff3c4; box-shadow: inset 3px 0 0 var(--c-secondary); }
+.atlas-row.is-selected { background: #ffe29a; box-shadow: inset 4px 0 0 #ff7a00; }
 .atlas-name { flex: 1; min-height: 34px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--text); text-align: left; cursor: pointer; }
 .atlas-side-tag { color: var(--text-2); font-size: 12px; }
 .atlas-more { margin: 4px 0; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: #fff; font: inherit; font-size: 13px; color: var(--c-primary); cursor: pointer; }

@@ -5,7 +5,7 @@ from scipy.ndimage import gaussian_filter
 from skimage.measure import find_contours, approximate_polygon
 from pathlib import Path
 
-W, H, CELL, PAD = 1600, 1000, 5, 3
+W, H, CELL, PAD = 1600, 1000, 8, 3
 NX, NY = W // CELL, H // CELL
 rng = np.random.default_rng(20261023)
 
@@ -13,10 +13,10 @@ def octave(sigma, weight):
     f = gaussian_filter(rng.standard_normal((NY + 2 * PAD, NX + 2 * PAD)), sigma, mode="wrap")
     return weight * f / f.std()
 
-field = sum(octave(s, 0.5 ** i) for i, s in enumerate((26, 13, 6.5, 3.2)))
-field = gaussian_filter(field, 1.2, mode="wrap")
+field = sum(octave(s, 0.62 ** i) for i, s in enumerate((30, 18, 10, 5)))
+field = gaussian_filter(field, 2.4, mode="wrap")
 lo, hi = np.percentile(field, [2, 98])
-levels = np.linspace(lo, hi, 26)[1:-1]  # 24 contour levels
+levels = np.linspace(lo, hi, 14)[1:-1]  # 12 broad contour levels
 
 def chaikin(p, n=2):
     for _ in range(n):

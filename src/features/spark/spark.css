@@ -3,13 +3,13 @@
  * Research Blue tokens in design.md: deep blue field, cyan as auxiliary signal,
  * yellow reserved for key actions and inspiration triggers. */
 .spark-root {
-  --sp-bg: #06101c;
-  --sp-bg-2: #0a1c30;
-  --sp-panel: rgba(6, 16, 28, 0.92);
-  --sp-line: rgba(90, 183, 189, 0.24);
-  --sp-line-strong: rgba(90, 183, 189, 0.5);
-  --sp-text: #e8f0f8;
-  --sp-text-2: #9fb3c8;
+  --sp-bg: #f5f7fa;
+  --sp-bg-2: #eef4fb;
+  --sp-panel: rgba(255, 255, 255, 0.94);
+  --sp-line: rgba(49, 94, 145, 0.18);
+  --sp-line-strong: rgba(49, 94, 145, 0.38);
+  --sp-text: #253449;
+  --sp-text-2: #5e6d82;
   --sp-primary: #315e91;
   --sp-blue: #477eae;
   --sp-cyan: #5ab7bd;
@@ -177,6 +177,13 @@
   .spark-dock { max-height: none; border-left: 0; border-top: 1px solid var(--sp-line); padding: 20px 16px 40px; }
   .spark-hero { bottom: 56px; }
   .spark-title { font-size: clamp(34px, 11vw, 52px); }
+}
+
+@media (max-width: 600px) {
+  .spark-root { padding-top: var(--bar-height, 64px); }
+  .spark-stage { min-height: 46svh; }
+  .spark-dock { padding: 18px 16px 34px; border-top: 1px solid var(--sp-line); }
+  .spark-title { font-size: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
