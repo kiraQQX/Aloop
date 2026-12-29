@@ -151,7 +151,7 @@
   function openProfile() { if (!profileBackdrop) return; const p = Aloop.auth?.user?.profile || {}; ["displayName","gender","age","major","majorDetail"].forEach(k => { const el = document.getElementById(`profile${k[0].toUpperCase()}${k.slice(1)}`); if (el) el.value = p[k] || localStorage.getItem(`aloop_profile_${k}`) || ""; }); profileBackdrop.hidden = false; }
   profileOpen?.addEventListener("click", openProfile);
   profileClose?.addEventListener("click", () => { profileBackdrop.hidden = true; });
-  profileForm?.addEventListener("submit", event => { event.preventDefault(); const value = id => document.getElementById(id)?.value || ""; const values = { displayName: value("profileDisplayName").trim(), gender: value("profileGender"), age: value("profileAge"), major: value("profileMajor"), majorDetail: value("profileMajorDetail").trim() }; Object.entries(values).forEach(([k,v]) => localStorage.setItem(`aloop_profile_${k}`, v)); document.getElementById("profileMessage").textContent = "资料已保存。"; });
+  profileForm?.addEventListener("submit", async event => { event.preventDefault(); const value = id => document.getElementById(id)?.value || ""; const values = { displayName: value("profileDisplayName").trim(), gender: value("profileGender"), age: value("profileAge"), major: value("profileMajor"), majorDetail: value("profileMajorDetail").trim() }; const message = document.getElementById("profileMessage"); if (!Aloop.auth?.user) { message.textContent = "请先登录后保存资料。"; return; } const result = await Aloop.auth.updateProfile?.(values); message.textContent = result?.ok ? "资料已保存。" : "保存失败，请检查账号服务和数据库迁移。"; });
 
   /* options.notice: "verified" | "verify_failed" | "recovery" - set by the page shell. */
   function open(options = {}) {

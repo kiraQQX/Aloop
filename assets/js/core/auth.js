@@ -287,6 +287,19 @@
       if (session) { clearSession(); notify(); }
       return { ok: true };
     },
+
+    async updateProfile(profile) {
+      if (backend) return typeof backend.updateProfile === "function" ? backend.updateProfile(profile) : { ok: false, reason: "not_supported" };
+      if (!session?.user?.id) return { ok: false, reason: "no_session" };
+      const row = { id: session.user.id, display_name: profile?.displayName?.trim() || null, gender: profile?.gender || null, age: profile?.age ? Number(profile.age) : null, major: profile?.major || null, major_detail: profile?.majorDetail?.trim() || null };
+      const response = await fetch(`${baseUrl()}/rest/v1/profiles?on_conflict=id`, { method: "POST", headers: { "Content-Type": "application/json", apikey: apiKey(), Authorization: `Bearer ${session.accessToken}`, Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(row) });
+      if (!response.ok) return { ok: false, reason: "write_failed" };
+      const rows = await response.json().catch(() => []);
+      session.user.label = row.display_name || session.user.label;
+      session.user.profile = rows[0] || row;
+      persist(); notify();
+      return { ok: true, data: session.user.profile };
+    },
   };
 
   Aloop.auth = auth;

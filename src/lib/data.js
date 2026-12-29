@@ -16,7 +16,7 @@ export async function ensureProfile(user) {
   const { data, error } = await db
     .from('profiles')
     .upsert({ id: user.id, display_name: displayName }, { onConflict: 'id' })
-    .select('id, display_name, created_at, updated_at')
+    .select('id, display_name, gender, age, major, major_detail, created_at, updated_at')
     .maybeSingle();
   if (error) throw new Error(`profile upsert failed: ${error.message}`);
   return data;
@@ -35,6 +35,16 @@ export async function updateProfile(userId, profile) {
   };
   const { data, error } = await db.from('profiles').upsert(row, { onConflict: 'id' }).select('*').maybeSingle();
   if (error) return { ok: false, reason: 'write_failed', message: error.message };
+  return { ok: true, data };
+}
+
+export async function getProfile(userId) {
+  const db = client();
+  if (!db || !userId) return { ok: false, reason: 'not_configured' };
+  const { data, error } = await db.from('profiles')
+    .select('id, display_name, gender, age, major, major_detail')
+    .eq('id', userId).maybeSingle();
+  if (error) return { ok: false, reason: 'read_failed', message: error.message };
   return { ok: true, data };
 }
 

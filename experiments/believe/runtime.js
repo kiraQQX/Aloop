@@ -85,7 +85,6 @@ const ARMS = {
   C: { name: "human", ref: "refHuman", group: "grp_human" }
 };
 const APP_VERSION = "0.2.1";
-const ACCESS_PASSWORDS = { A: "ALOOP-A", B: "ALOOP-B" };
 
 const STR = {
   zh: {
@@ -398,7 +397,7 @@ function startNewSession() {
 function accessGate() {
   heading(0); setPhase("access");
   view().innerHTML = `<section class="card access-card"><p class="eb">beLieve / 进入实验</p><h1>选择实验组</h1><p class="mut">研究人员提供的密码决定你能进入哪个组别。A 组进入实验前需要完成问卷，B 组直接进入。</p><fieldset><legend>组别</legend><label><input type="radio" name="accessGroup" value="A"> A 组 · 实验前问卷</label><label><input type="radio" name="accessGroup" value="B"> B 组 · 无实验前问卷</label></fieldset><label class="field-label" for="accessPassword">组别密码</label><input class="text-field" id="accessPassword" type="password" autocomplete="one-time-code"><button class="btn" id="accessNext"><span>验证并继续</span></button><p class="mut" id="accessMsg" role="alert"></p></section>`;
-  $("#accessNext").addEventListener("click", () => { const group = rootNode.querySelector('input[name="accessGroup"]:checked')?.value; const password = $("#accessPassword").value.trim(); if (!group || !password) { $("#accessMsg").textContent = "请选择组别并输入密码。"; return; } const expected = runtimeContext?.accessPasswords?.[group] || ACCESS_PASSWORDS[group]; if (password !== expected) { $("#accessMsg").textContent = "组别密码不正确。"; return; } S.accessGroup = group; S.accessPassword = password; logEvent("access", { group, has_password: true }); if (group === "A") return preSurvey(); consent(); });
+  $("#accessNext").addEventListener("click", () => { const group = rootNode.querySelector('input[name="accessGroup"]:checked')?.value; const password = $("#accessPassword").value.trim(); if (!group || !password) { $("#accessMsg").textContent = "请选择组别并输入密码。"; return; } const passwords = runtimeContext?.accessPasswords || window.ALOOP_CONFIG?.believeAccessPasswords; const expected = passwords?.[group]; if (!expected) { $("#accessMsg").textContent = "实验尚未配置该组密码，请联系研究人员。"; return; } if (password !== expected) { $("#accessMsg").textContent = "组别密码不正确。"; return; } S.accessGroup = group; S.accessPassword = password; logEvent("access", { group, has_password: true }); if (group === "A") return preSurvey(); consent(); });
 }
 function preSurvey() {
   setPhase("pre_survey"); view().innerHTML = `<section class="card"><p class="eb">A 组 / 实验前问卷</p><h1>开始前的几个问题</h1><p class="mut">问卷内容暂留空，研究人员可在此处替换题目。请完成三个占位题后继续。</p>${[1,2,3].map(n => `<label class="field-label" for="preQ${n}">问题 ${n}</label><input class="text-field" id="preQ${n}" data-pre-question="${n}">`).join("")}<button class="btn" id="preDone"><span>完成问卷并进入实验</span></button><p class="mut" id="preMsg" role="alert"></p></section>`;

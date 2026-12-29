@@ -13,4 +13,6 @@ window.ALOOP_CONFIG = Object.freeze({
   supabaseAnonKey: "",      // Supabase "Publishable key" (anon key)
   siteUrl: "https://aloop.space", // where verification links send people back to
   turnstileSiteKey: "",     // optional Cloudflare Turnstile site key (CAPTCHA); empty = off
+  // Participant routing only; browser configuration is public and must not guard sensitive data.
+  believeAccessPasswords: { A: "", B: "" },
 });

@@ -12,6 +12,7 @@ import {
   subscribeAuth,
   subscribeAuthEvent,
   updatePassword,
+  updateUserProfile,
 } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -87,6 +88,7 @@ if (typeof window !== 'undefined' && bridgeEnabled) {
     resendVerification,
     requestPasswordReset,
     updatePassword,
+    updateProfile: updateUserProfile,
   };
 }
 

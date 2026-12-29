@@ -18,6 +18,8 @@ vi.mock('../src/lib/supabase', () => ({
 
 vi.mock('../src/lib/data', () => ({
   ensureProfile: vi.fn().mockResolvedValue(null),
+  getProfile: vi.fn().mockResolvedValue({ ok: true, data: null }),
+  updateProfile: vi.fn(),
 }));
 
 const authModule = await import('../src/lib/auth.js');
@@ -29,6 +31,7 @@ describe('Supabase auth service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     dataModule.ensureProfile.mockResolvedValue(null);
+    dataModule.getProfile.mockResolvedValue({ ok: true, data: null });
     fakeAuth.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
   });
 

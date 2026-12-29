@@ -74,8 +74,15 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, display_name)
-  values (new.id, coalesce(new.raw_user_meta_data ->> 'display_name', split_part(coalesce(new.email, ''), '@', 1)))
+  insert into public.profiles (id, display_name, gender, age, major, major_detail)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'display_name', split_part(coalesce(new.email, ''), '@', 1)),
+    nullif(new.raw_user_meta_data ->> 'gender', ''),
+    case when (new.raw_user_meta_data ->> 'age') ~ '^[0-9]{1,3}$' then (new.raw_user_meta_data ->> 'age')::integer else null end,
+    nullif(new.raw_user_meta_data ->> 'major', ''),
+    nullif(new.raw_user_meta_data ->> 'major_detail', '')
+  )
   on conflict (id) do nothing;
   return new;
 end;
